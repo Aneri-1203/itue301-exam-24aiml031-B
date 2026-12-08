@@ -8,8 +8,11 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const hubRoutes = require('./routes/hubRoutes');
 const parcelRoutes = require('./routes/parcelRoutes');
+const { registerNotificationListeners } = require('./listeners/notificationListener');
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
+
+registerNotificationListeners();
 
 const app = express();
 

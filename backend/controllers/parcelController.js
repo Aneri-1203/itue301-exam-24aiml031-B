@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const mongoose = require('mongoose');
 const Hub = require('../models/Hub');
 const Parcel = require('../models/Parcel');
+const parcelEmitter = require('../events/parcelEvents');
 
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
@@ -57,6 +58,17 @@ const createParcel = async (req, res, next) => {
       serviceType,
       charge,
       status: 'booked',
+    });
+
+    // Emit booking event asynchronously so HTTP response does not block on notification
+    parcelEmitter.emit('parcel:booked', {
+      parcelId: parcel._id.toString(),
+      trackingId: parcel.trackingId,
+      customerId: parcel.customerId.toString(),
+      destinationCity: parcel.destinationCity,
+      serviceType: parcel.serviceType,
+      charge: parcel.charge,
+      emittedAt: new Date().toISOString(),
     });
 
     return res.status(201).json({
@@ -171,8 +183,17 @@ const updateParcelStatus = async (req, res, next) => {
       });
     }
 
+    const previousStatus = parcel.status;
     parcel.status = status;
     await parcel.save();
+
+    parcelEmitter.emit('parcel:statusUpdated', {
+      parcelId: parcel._id.toString(),
+      trackingId: parcel.trackingId,
+      previousStatus,
+      status: parcel.status,
+      emittedAt: new Date().toISOString(),
+    });
 
     return res.status(200).json({
       success: true,

@@ -58,3 +58,4 @@ SwiftParcel/
 - **Phase 2:** Express REST API (8 endpoints), middleware pipeline (`requestLogger`, `authGuard`, `authorize`, `validateParcel`, 404 & global error handler), JWT authentication, and server-side parcel business rules.
 - **Phase 3:** React component architecture (`ParcelCard`, `NavBar`, `ProtectedRoute`, `AuthContext`, pages, responsive CSS, and React Router routes).
 - **Phase 4:** Frontend API integration (`VITE_API_URL`, login, hubs, booking, parcel list with status filter, parcel cancellation, 401 auto-logout, and lazy-loaded `AgentPanel`).
+- **Phase 5:** `node-cache` 60-second TTL caching on `GET /api/v1/hubs` with cache invalidation on `PATCH /api/v1/hubs/:id`, and non-blocking event-driven SMS notification simulation via Node.js `EventEmitter`.
