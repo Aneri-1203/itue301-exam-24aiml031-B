@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../utils/api';
 import '../styles/Pages.css';
 
 function LoginPage() {
-  const { token, role } = useAuth();
+  const { token, role, login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState('');
-  const [infoMessage, setInfoMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   if (token) {
@@ -36,7 +37,6 @@ function LoginPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage('');
-    setInfoMessage('');
 
     const errors = validateForm();
     setFieldErrors(errors);
@@ -46,10 +46,20 @@ function LoginPage() {
 
     setIsLoading(true);
     try {
-      // Phase 4 will integrate POST /api/v1/auth/login and AuthContext.login()
-      setInfoMessage('Form validated. Backend login API integration will be connected in Phase 4.');
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: {
+          email: email.trim(),
+          password,
+        },
+      });
+
+      login(data.customer, data.token);
+      navigate(data.customer?.role === 'agent' ? '/agent' : '/my-parcels', {
+        replace: true,
+      });
     } catch (err) {
-      setErrorMessage(err.message || 'Unable to sign in.');
+      setErrorMessage(err.message || 'Unable to sign in. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -67,12 +77,6 @@ function LoginPage() {
         {errorMessage && (
           <div className="alert alert--error" role="alert">
             {errorMessage}
-          </div>
-        )}
-
-        {infoMessage && (
-          <div className="alert alert--info" role="status">
-            {infoMessage}
           </div>
         )}
 

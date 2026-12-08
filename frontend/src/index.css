@@ -180,6 +180,12 @@ a {
   border: 1px solid #bfdbfe;
 }
 
+.alert--success {
+  background-color: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
 @media (max-width: 640px) {
   .form-row {
     grid-template-columns: 1fr;

@@ -7,17 +7,17 @@ function AgentPanel() {
         <div>
           <h1>Agent Operations Panel</h1>
           <p className="muted-text">
-            Manage courier hub availability and sequential parcel delivery status transitions.
+            Role-restricted workspace for courier hub operations and sequential parcel status updates.
           </p>
         </div>
       </div>
 
       <div className="card state-card">
-        <h2>Agent Controls Ready for Phase 4</h2>
+        <h2>Parcel Status Updates</h2>
         <p className="muted-text">
-          This role-protected panel will be lazy-loaded and connected to{' '}
-          <code>PATCH /api/v1/hubs/:id</code> and <code>PATCH /api/v1/parcels/:id/status</code> in
-          Phase 4.
+          Placeholder for agent status updates (<code>booked → in-transit → out-for-delivery → delivered</code>)
+          and hub operational status management via <code>PATCH /api/v1/hubs/:id</code> and{' '}
+          <code>PATCH /api/v1/parcels/:id/status</code>.
         </p>
       </div>
     </section>

@@ -44,6 +44,17 @@ SwiftParcel/
    db.Customer.updateOne({ email: "agent@swiftparcel.local" }, { $set: { role: "agent" } })
    ```
 
+## Frontend Bundle Size Measurement (Task 2 — Lazy Loading)
+
+| Build Configuration | Main JS Bundle (`index-*.js`) | Main JS Gzip | Separate Route Chunk |
+|---|---|---|---|
+| Baseline (Before `React.lazy` on `AgentPanel`) | `273.36 kB` (`dist/assets/index-DWAd4sCN.js`) | `86.19 kB` | None |
+| Final (After `React.lazy` + `Suspense` on `AgentPanel`) | `274.58 kB` (`dist/assets/index-ButBQuFe.js`) | `86.75 kB` | `0.89 kB` (`dist/assets/AgentPanel-BnTOQGwk.js`, gzip `0.43 kB`) |
+
+> Measured with `vite build` (`vite v8.4.2`). `AgentPanel` is split into `AgentPanel-BnTOQGwk.js` and is only downloaded when `/agent` is opened; the ~`1.22 kB` difference in the main bundle reflects Vite's async chunk preloader/loader runtime compared to the lightweight `0.89 kB` placeholder component.
+
 ## Current Phase
 - **Phase 1:** Project initialization, folder structure, environment templates, Mongoose models (`Customer`, `Hub`, `Parcel`), MongoDB connection module, and hub seed script.
 - **Phase 2:** Express REST API (8 endpoints), middleware pipeline (`requestLogger`, `authGuard`, `authorize`, `validateParcel`, 404 & global error handler), JWT authentication, and server-side parcel business rules.
+- **Phase 3:** React component architecture (`ParcelCard`, `NavBar`, `ProtectedRoute`, `AuthContext`, pages, responsive CSS, and React Router routes).
+- **Phase 4:** Frontend API integration (`VITE_API_URL`, login, hubs, booking, parcel list with status filter, parcel cancellation, 401 auto-logout, and lazy-loaded `AgentPanel`).

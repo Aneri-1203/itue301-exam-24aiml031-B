@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 
 const AUTH_STORAGE_KEY = 'swiftparcel_auth';
 
@@ -32,7 +32,7 @@ export const AuthContext = createContext({
 export function AuthProvider({ children }) {
   const [authState, setAuthState] = useState(readStoredAuth);
 
-  const login = (customerData, authToken) => {
+  const login = useCallback((customerData, authToken) => {
     const nextCustomerRaw =
       customerData && customerData.customer ? customerData.customer : customerData;
     const nextToken =
@@ -52,16 +52,16 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore storage quota/privacy-mode errors
     }
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setAuthState({ customer: null, token: null });
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch {
       // Ignore storage access errors
     }
-  };
+  }, []);
 
   const value = {
     customer: authState.customer,
