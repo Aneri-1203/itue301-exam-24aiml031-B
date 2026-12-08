@@ -53,9 +53,22 @@ SwiftParcel/
 
 > Measured with `vite build` (`vite v8.4.2`). `AgentPanel` is split into `AgentPanel-BnTOQGwk.js` and is only downloaded when `/agent` is opened; the ~`1.22 kB` difference in the main bundle reflects Vite's async chunk preloader/loader runtime compared to the lightweight `0.89 kB` placeholder component.
 
+## Cache Performance Measurements (Task 5 — Postman)
+
+| Request | Attempt 1 | Attempt 2 | Attempt 3 | Average |
+|---|---:|---:|---:|---:|
+| MISS | _Pending (Postman)_ | _Pending (Postman)_ | _Pending (Postman)_ | _Pending_ |
+| HIT | _Pending (Postman)_ | _Pending (Postman)_ | _Pending (Postman)_ | _Pending_ |
+
+Cache `HIT` requests serve `hubs:all` directly from in-memory `NodeCache` without querying MongoDB, avoiding database round-trip and serialization latency compared to `MISS` requests.
+
+## Scaling Analysis (Task 5 — Multi-Instance Architecture)
+
+When SwiftParcel scales horizontally to three backend instances behind a load balancer, each Node.js process maintains its own isolated in-memory `node-cache`, so updating a hub on one instance leaves stale `hubs:all` data on the other two instances until their 60-second TTL expires. Similarly, an in-process `EventEmitter` only dispatches events inside the single process that emitted them and cannot trigger listeners across separate instances. Replacing local `node-cache` with a shared **Redis** cache ensures consistent cache reads and immediate global invalidation across all instances, while using a distributed message broker/queue (**RabbitMQ**, **Kafka**, or **Redis-based queues**) guarantees reliable cross-instance background notification processing. Externalizing both caching and asynchronous messaging keeps every backend instance **stateless**, allowing the load balancer to route requests freely and scale instances independently.
+
 ## Current Phase
 - **Phase 1:** Project initialization, folder structure, environment templates, Mongoose models (`Customer`, `Hub`, `Parcel`), MongoDB connection module, and hub seed script.
 - **Phase 2:** Express REST API (8 endpoints), middleware pipeline (`requestLogger`, `authGuard`, `authorize`, `validateParcel`, 404 & global error handler), JWT authentication, and server-side parcel business rules.
 - **Phase 3:** React component architecture (`ParcelCard`, `NavBar`, `ProtectedRoute`, `AuthContext`, pages, responsive CSS, and React Router routes).
 - **Phase 4:** Frontend API integration (`VITE_API_URL`, login, hubs, booking, parcel list with status filter, parcel cancellation, 401 auto-logout, and lazy-loaded `AgentPanel`).
-- **Phase 5:** `node-cache` 60-second TTL caching on `GET /api/v1/hubs` with cache invalidation on `PATCH /api/v1/hubs/:id`, and non-blocking event-driven SMS notification simulation via Node.js `EventEmitter`.
+- **Phase 5:** `node-cache` (`hubs:all`, 60-second TTL, `X-Cache: MISS`/`HIT`, invalidation on `PATCH /api/v1/hubs/:id`) and shared `EventEmitter` (`parcel-booked` with 2-second non-blocking SMS notification listener).

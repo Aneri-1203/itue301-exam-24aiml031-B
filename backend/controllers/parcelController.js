@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+const Customer = require('../models/Customer');
 const Hub = require('../models/Hub');
 const Parcel = require('../models/Parcel');
 const parcelEmitter = require('../events/parcelEvents');
@@ -49,6 +50,8 @@ const createParcel = async (req, res, next) => {
     const charge = calculateCharge(weightKg, serviceType);
     const trackingId = generateTrackingId();
 
+    const customer = await Customer.findById(req.user.id).select('email').lean();
+
     const parcel = await Parcel.create({
       trackingId,
       customerId: req.user.id,
@@ -60,15 +63,11 @@ const createParcel = async (req, res, next) => {
       status: 'booked',
     });
 
-    // Emit booking event asynchronously so HTTP response does not block on notification
-    parcelEmitter.emit('parcel:booked', {
-      parcelId: parcel._id.toString(),
+    // Emit parcel-booked asynchronously; HTTP 201 returns without waiting for 2s SMS
+    parcelEmitter.emit('parcel-booked', {
       trackingId: parcel.trackingId,
-      customerId: parcel.customerId.toString(),
       destinationCity: parcel.destinationCity,
-      serviceType: parcel.serviceType,
-      charge: parcel.charge,
-      emittedAt: new Date().toISOString(),
+      customerEmail: customer?.email || null,
     });
 
     return res.status(201).json({
@@ -183,17 +182,8 @@ const updateParcelStatus = async (req, res, next) => {
       });
     }
 
-    const previousStatus = parcel.status;
     parcel.status = status;
     await parcel.save();
-
-    parcelEmitter.emit('parcel:statusUpdated', {
-      parcelId: parcel._id.toString(),
-      trackingId: parcel.trackingId,
-      previousStatus,
-      status: parcel.status,
-      emittedAt: new Date().toISOString(),
-    });
 
     return res.status(200).json({
       success: true,

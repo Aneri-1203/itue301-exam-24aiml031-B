@@ -1,44 +1,47 @@
 const parcelEmitter = require('../events/parcelEvents');
 
-const SMS_DELAY_MS = 1000;
+const SMS_DELAY_MS = 2000;
 let listenersRegistered = false;
 
 /**
- * Registers asynchronous event listeners for parcel lifecycle events.
- * Uses setTimeout to simulate non-blocking SMS dispatch after HTTP response.
+ * Registers asynchronous event listeners for parcel booking notifications exactly once.
+ * Simulates a 2-second SMS dispatch without blocking the HTTP response.
  */
 const registerNotificationListeners = () => {
   if (listenersRegistered) {
     return;
   }
 
-  parcelEmitter.on('parcel:booked', (payload) => {
-    setTimeout(() => {
-      try {
-        console.log(
-          `[SMS NOTIFICATION] Dispatched booking confirmation for ${payload.trackingId} -> ${payload.destinationCity} (${payload.serviceType}, ₹${payload.charge})`
-        );
-        parcelEmitter.emit('notification:dispatched', {
-          type: 'parcel:booked',
-          trackingId: payload.trackingId,
-          dispatchedAt: new Date().toISOString(),
-        });
-      } catch (error) {
-        console.error(`[SMS NOTIFICATION ERROR] ${error.message}`);
+  parcelEmitter.on('parcel-booked', (payload) => {
+    try {
+      if (!payload || !payload.trackingId) {
+        throw new Error('Invalid parcel-booked payload: trackingId is missing.');
       }
-    }, SMS_DELAY_MS);
-  });
 
-  parcelEmitter.on('parcel:statusUpdated', (payload) => {
-    setTimeout(() => {
-      try {
-        console.log(
-          `[SMS NOTIFICATION] Status update for ${payload.trackingId}: ${payload.previousStatus} -> ${payload.status}`
-        );
-      } catch (error) {
-        console.error(`[SMS NOTIFICATION ERROR] ${error.message}`);
-      }
-    }, SMS_DELAY_MS);
+      const startTimestamp = new Date().toISOString();
+      console.log(
+        `[NOTIFY] start ${startTimestamp} | trackingId=${payload.trackingId} destination=${payload.destinationCity} email=${payload.customerEmail || 'unknown'}`
+      );
+
+      setTimeout(() => {
+        try {
+          const doneTimestamp = new Date().toISOString();
+          console.log(
+            `[NOTIFY] done ${doneTimestamp} | Simulated SMS sent to ${payload.customerEmail || 'customer'} for ${payload.trackingId} (${payload.destinationCity})`
+          );
+          parcelEmitter.emit('notification-done', {
+            trackingId: payload.trackingId,
+            destinationCity: payload.destinationCity,
+            customerEmail: payload.customerEmail,
+            completedAt: doneTimestamp,
+          });
+        } catch (asyncError) {
+          console.error(`[NOTIFY ERROR] ${asyncError.message}`);
+        }
+      }, SMS_DELAY_MS);
+    } catch (error) {
+      console.error(`[NOTIFY ERROR] ${error.message}`);
+    }
   });
 
   listenersRegistered = true;
