@@ -31,8 +31,19 @@ SwiftParcel/
 ```
 
 ## Environment Setup
-1. Copy `backend/.env.example` to `backend/.env` and configure `MONGO_URI`, `JWT_SECRET`, and `PORT`.
+1. Copy `backend/.env.example` to `backend/.env` and configure `MONGO_URI` (`mongodb://127.0.0.1:27017/swiftparcel`), `JWT_SECRET`, and `PORT`.
 2. Copy `frontend/.env.example` to `frontend/.env` and configure `VITE_API_URL`.
+3. Seed hubs: `cd backend && npm run seed`
+4. Create an agent account safely (never via public registration):
+   ```bash
+   cd backend
+   node utils/seedAgent.js agent@swiftparcel.local <strong-password> "Operations Agent"
+   ```
+   Or promote an existing account directly in MongoDB (`mongosh` / Compass):
+   ```js
+   db.Customer.updateOne({ email: "agent@swiftparcel.local" }, { $set: { role: "agent" } })
+   ```
 
 ## Current Phase
 - **Phase 1:** Project initialization, folder structure, environment templates, Mongoose models (`Customer`, `Hub`, `Parcel`), MongoDB connection module, and hub seed script.
+- **Phase 2:** Express REST API (8 endpoints), middleware pipeline (`requestLogger`, `authGuard`, `authorize`, `validateParcel`, 404 & global error handler), JWT authentication, and server-side parcel business rules.
