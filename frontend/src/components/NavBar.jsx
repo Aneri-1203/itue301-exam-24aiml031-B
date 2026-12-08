@@ -25,9 +25,14 @@ function NavBar() {
 
         <nav className="navbar__links" aria-label="Main navigation">
           {!token ? (
-            <Link to="/" className="navbar__link">
-              Login
-            </Link>
+            <>
+              <Link to="/" className="navbar__link">
+                Login
+              </Link>
+              <Link to="/register" className="navbar__link">
+                Register
+              </Link>
+            </>
           ) : (
             <>
               {role !== 'agent' && (

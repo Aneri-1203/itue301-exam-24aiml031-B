@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
 import '../styles/Pages.css';
@@ -7,7 +7,9 @@ import '../styles/Pages.css';
 function LoginPage() {
   const { token, role, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const location = useLocation();
+  const successMessage = location.state?.successMessage || '';
+  const [email, setEmail] = useState(location.state?.registeredEmail || '');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState('');
@@ -74,6 +76,12 @@ function LoginPage() {
           <p className="muted-text">Sign in with your customer or operations agent account.</p>
         </div>
 
+        {successMessage && (
+          <div className="alert alert--success" role="status">
+            {successMessage}
+          </div>
+        )}
+
         {errorMessage && (
           <div className="alert alert--error" role="alert">
             {errorMessage}
@@ -113,6 +121,13 @@ function LoginPage() {
             {isLoading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+
+        <p className="auth-card__footer">
+          Don&apos;t have an account?{' '}
+          <Link to="/register" className="auth-card__link">
+            Create Account
+          </Link>
+        </p>
       </div>
     </section>
   );

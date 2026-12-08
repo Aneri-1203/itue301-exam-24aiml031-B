@@ -19,6 +19,24 @@
   margin-bottom: 0.35rem;
 }
 
+.auth-card__footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sp-border);
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--sp-muted);
+}
+
+.auth-card__link {
+  color: var(--sp-primary);
+  font-weight: 600;
+}
+
+.auth-card__link:hover {
+  text-decoration: underline;
+}
+
 .page-section {
   display: flex;
   flex-direction: column;

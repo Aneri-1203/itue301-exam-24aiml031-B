@@ -17,18 +17,28 @@ const register = async (req, res, next) => {
       });
     }
 
-    if (typeof email !== 'string' || !email.trim()) {
+    if (typeof email !== 'string' || !email.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
       return res.status(400).json({
         success: false,
-        message: 'Email is required.',
+        message: 'Please provide a valid email address.',
       });
     }
 
-    if (typeof password !== 'string' || password.length === 0) {
+    if (typeof password !== 'string' || password.length < 6) {
       return res.status(400).json({
         success: false,
-        message: 'Password is required.',
+        message: 'Password must be at least 6 characters long.',
       });
+    }
+
+    if (phone !== undefined && phone !== '') {
+      const digitsOnly = String(phone).replace(/[\s()-]/g, '');
+      if (!/^\+?\d{10,15}$/.test(digitsOnly)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide a valid phone number (10 to 15 digits).',
+        });
+      }
     }
 
     const normalizedEmail = email.trim().toLowerCase();
