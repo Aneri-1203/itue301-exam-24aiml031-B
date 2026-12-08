@@ -80,6 +80,27 @@ const createParcel = async (req, res, next) => {
 };
 
 /**
+ * GET /api/v1/parcels
+ * Agent-only endpoint returning all parcels sorted newest first for operational management.
+ */
+const getAllParcels = async (req, res, next) => {
+  try {
+    const parcels = await Parcel.find()
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city')
+      .populate('customerId', 'name email');
+
+    return res.status(200).json({
+      success: true,
+      count: parcels.length,
+      parcels,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
  * GET /api/v1/parcels/my
  * Returns only the authenticated customer's parcels, sorted newest first.
  */
@@ -197,6 +218,7 @@ const updateParcelStatus = async (req, res, next) => {
 module.exports = {
   FLOW,
   createParcel,
+  getAllParcels,
   getMyParcels,
   cancelParcel,
   updateParcelStatus,

@@ -130,6 +130,20 @@ npm start
 ```
 For development auto-reload: `npm run dev` (uses `nodemon`).
 
+## Demo Credentials & Demo Seeding (Practical Demonstration)
+Run the idempotent demo seeder once (or re-run safely anytime without duplicating records or deleting existing data):
+```bash
+cd backend
+npm run seed:demo
+```
+This populates local MongoDB (`swiftparcel`) with **5 hubs** (4 operational, 1 non-operational), **8 demo accounts** (7 customers + 1 agent), and **24 realistic parcels** spread across recent days (**10 parcels** for `demo@swiftparcel.com` covering all 5 statuses, plus 14 parcels across the other 6 demo customers).
+
+| Role | Name | Email | Password |
+|---|---|---|---|
+| Customer | SwiftParcel Demo Customer | `demo@swiftparcel.com` | `Demo@123` |
+| Delivery Agent | SwiftParcel Demo Agent | `agent@swiftparcel.com` | `Agent@123` |
+| Customer (x6) | Aarav, Priya, Rohan, Kavya, Vikram, Neha | `<first>.demo@swiftparcel.com` | `DemoUser@123` |
+
 ## Frontend Installation and Run Instructions
 ```bash
 cd frontend
@@ -152,6 +166,7 @@ npm run preview
 | `PATCH` | `/api/v1/hubs/:id` | Agent | Toggles `isOperational` in MongoDB and invalidates `hubs:all` cache |
 | `POST` | `/api/v1/parcels` | Customer | Validates payload & operational hub, calculates server charge, saves parcel, emits `parcel-booked` |
 | `GET` | `/api/v1/parcels/my` | Customer | Returns logged-in customer's parcels sorted newest first (`originHubId` populated) |
+| `GET` | `/api/v1/parcels` | Agent | Returns all parcels sorted newest first (`originHubId` and `customerId` populated) for AgentPanel |
 | `PATCH` | `/api/v1/parcels/:id/cancel` | Owner only | Cancels a `booked` parcel belonging to the authenticated owner |
 | `PATCH` | `/api/v1/parcels/:id/status` | Agent | Advances parcel along strict sequential `FLOW` |
 
@@ -188,10 +203,10 @@ It remains at Level 2 rather than Level 3 because JSON responses do not embed HA
 
 | Build Configuration | Main JS Bundle (`index-*.js`) | Main JS Gzip | Separate Route Chunk |
 |---|---|---|---|
-| Baseline (Before `React.lazy` on `AgentPanel`) | `273.36 kB` (`dist/assets/index-DWAd4sCN.js`) | `86.19 kB` | None |
-| Final (After `React.lazy` + `Suspense` on `AgentPanel`) | `274.58 kB` (`dist/assets/index-ButBQuFe.js`) | `86.75 kB` | `0.89 kB` (`dist/assets/AgentPanel-BnTOQGwk.js`, gzip `0.43 kB`) |
+| Baseline (Before `React.lazy` on `AgentPanel`) | `280.31 kB` (`dist/assets/index-D6yf2ZTg.js`) | `87.17 kB` | None |
+| Final (After `React.lazy` + `Suspense` on `AgentPanel`) | `276.00 kB` (`dist/assets/index-Cwfn__tK.js`) | `86.95 kB` | `6.38 kB` (`dist/assets/AgentPanel-CJ-sbc0w.js`, gzip `1.98 kB`) |
 
-> Measured with `vite build` (`vite v8.4.2`). `AgentPanel` is emitted as its own separate chunk (`AgentPanel-BnTOQGwk.js`) loaded only when `/agent` is visited; the `1.22 kB` difference in the entry bundle comes from Vite's async chunk loader runtime exceeding the small placeholder component size.
+> Measured with `vite build` (`vite v8.4.2`). Lazy-loading `AgentPanel` removes `6.38 kB` from the initial bundle (`-4.31 kB` net reduction after Vite's async loader) and defers downloading `AgentPanel-CJ-sbc0w.js` until `/agent` is opened.
 
 ## Cache MISS / HIT Response-Time Table (Task 5 — Postman)
 

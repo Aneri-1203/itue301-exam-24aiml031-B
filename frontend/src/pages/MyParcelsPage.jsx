@@ -87,7 +87,15 @@ function MyParcelsPage() {
     }
   };
 
-  // Filter already-fetched parcels during render without making additional API requests
+  // Derive summary stats & filtered list during render from real API parcels
+  const totalCount = parcels.length;
+  const bookedCount = parcels.filter((p) => p.status === 'booked').length;
+  const inTransitCount = parcels.filter(
+    (p) => p.status === 'in-transit' || p.status === 'out-for-delivery'
+  ).length;
+  const deliveredCount = parcels.filter((p) => p.status === 'delivered').length;
+  const cancelledCount = parcels.filter((p) => p.status === 'cancelled').length;
+
   const filteredParcels =
     statusFilter === 'All'
       ? parcels
@@ -122,6 +130,31 @@ function MyParcelsPage() {
           </Link>
         </div>
       </div>
+
+      {!loading && !error && (
+        <div className="stats-grid" aria-label="Parcel summary statistics">
+          <div className="card stat-card">
+            <span className="stat-card__label">Total Parcels</span>
+            <strong className="stat-card__value">{totalCount}</strong>
+          </div>
+          <div className="card stat-card">
+            <span className="stat-card__label">Pending Bookings</span>
+            <strong className="stat-card__value stat-card__value--blue">{bookedCount}</strong>
+          </div>
+          <div className="card stat-card">
+            <span className="stat-card__label">In Transit</span>
+            <strong className="stat-card__value stat-card__value--orange">{inTransitCount}</strong>
+          </div>
+          <div className="card stat-card">
+            <span className="stat-card__label">Delivered</span>
+            <strong className="stat-card__value stat-card__value--green">{deliveredCount}</strong>
+          </div>
+          <div className="card stat-card">
+            <span className="stat-card__label">Cancelled</span>
+            <strong className="stat-card__value stat-card__value--grey">{cancelledCount}</strong>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="alert alert--error" role="alert">
