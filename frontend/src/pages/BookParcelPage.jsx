@@ -1,0 +1,176 @@
+import { useState } from 'react';
+import '../styles/Pages.css';
+
+function BookParcelPage() {
+  const [originHubId, setOriginHubId] = useState('');
+  const [destinationCity, setDestinationCity] = useState('');
+  const [weightKg, setWeightKg] = useState('1');
+  const [serviceType, setServiceType] = useState('standard');
+  const [hubs] = useState([]);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [statusMessage, setStatusMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Derived during render rather than stored in separate state
+  const numericWeight = Number(weightKg);
+  const hasPositiveWeight =
+    weightKg !== '' && !Number.isNaN(numericWeight) && numericWeight > 0;
+  const estimatedCharge = hasPositiveWeight
+    ? Math.round((50 + 20 * numericWeight) * (serviceType === 'express' ? 1.5 : 1))
+    : 0;
+
+  const validateBooking = () => {
+    const errors = {};
+    if (!originHubId) {
+      errors.originHubId = 'Please select an operational origin hub.';
+    }
+    if (!destinationCity.trim()) {
+      errors.destinationCity = 'Destination city is required.';
+    }
+    if (
+      weightKg === '' ||
+      Number.isNaN(numericWeight) ||
+      numericWeight < 0.1 ||
+      numericWeight > 30
+    ) {
+      errors.weightKg = 'Weight must be between 0.1 and 30 kg.';
+    }
+    if (!['standard', 'express'].includes(serviceType)) {
+      errors.serviceType = 'Service type must be standard or express.';
+    }
+    return errors;
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setStatusMessage('');
+
+    const errors = validateBooking();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    // Phase 4 will integrate POST /api/v1/parcels
+    setStatusMessage('Booking form ready. API submission will be connected in Phase 4.');
+    setIsSubmitting(false);
+  };
+
+  return (
+    <section className="page-section">
+      <div className="page-header">
+        <div>
+          <h1>Book a Parcel</h1>
+          <p className="muted-text">
+            Schedule a courier pickup from an operational SwiftParcel hub.
+          </p>
+        </div>
+      </div>
+
+      <div className="booking-grid">
+        <div className="card">
+          {statusMessage && (
+            <div className="alert alert--info" role="status">
+              {statusMessage}
+            </div>
+          )}
+
+          <form className="form-stack" onSubmit={handleSubmit} noValidate>
+            <div className="form-field">
+              <label htmlFor="origin-hub">Origin Hub</label>
+              <select
+                id="origin-hub"
+                value={originHubId}
+                onChange={(e) => setOriginHubId(e.target.value)}
+                aria-invalid={Boolean(fieldErrors.originHubId)}
+              >
+                <option value="">
+                  {hubs.length === 0
+                    ? 'Origin hubs will load from API in Phase 4'
+                    : 'Select an operational hub'}
+                </option>
+                {hubs.map((hub) => (
+                  <option key={hub._id} value={hub._id} disabled={!hub.isOperational}>
+                    {hub.name} ({hub.city}){!hub.isOperational ? ' — Non-operational' : ''}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.originHubId && (
+                <span className="field-error">{fieldErrors.originHubId}</span>
+              )}
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="destination-city">Destination City</label>
+              <input
+                id="destination-city"
+                type="text"
+                value={destinationCity}
+                onChange={(e) => setDestinationCity(e.target.value)}
+                placeholder="e.g., Mumbai"
+                aria-invalid={Boolean(fieldErrors.destinationCity)}
+              />
+              {fieldErrors.destinationCity && (
+                <span className="field-error">{fieldErrors.destinationCity}</span>
+              )}
+            </div>
+
+            <div className="form-row">
+              <div className="form-field">
+                <label htmlFor="weight-kg">Weight (kg)</label>
+                <input
+                  id="weight-kg"
+                  type="number"
+                  min="0.1"
+                  max="30"
+                  step="0.1"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.weightKg)}
+                />
+                {fieldErrors.weightKg && (
+                  <span className="field-error">{fieldErrors.weightKg}</span>
+                )}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="service-type">Service Type</label>
+                <select
+                  id="service-type"
+                  value={serviceType}
+                  onChange={(e) => setServiceType(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.serviceType)}
+                >
+                  <option value="standard">Standard</option>
+                  <option value="express">Express (1.5x priority)</option>
+                </select>
+                {fieldErrors.serviceType && (
+                  <span className="field-error">{fieldErrors.serviceType}</span>
+                )}
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+              {isSubmitting ? 'Booking...' : 'Confirm Booking'}
+            </button>
+          </form>
+        </div>
+
+        <aside className="card summary-card">
+          <h2>Fare Estimate</h2>
+          <p className="summary-card__price">Estimated charge: ₹{estimatedCharge}</p>
+          <p className="muted-text">
+            Calculated as base ₹50 + ₹20/kg{serviceType === 'express' ? ' × 1.5 (Express)' : ''}.
+          </p>
+          <p className="summary-card__note">
+            Note: This estimate is for preview only. The authoritative parcel charge is calculated on
+            the server when your booking is saved.
+          </p>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+export default BookParcelPage;
